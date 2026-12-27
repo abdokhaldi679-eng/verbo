@@ -1,0 +1,29 @@
+version: 2
+updates:
+  # Enable Docker image dependency updates
+  - package-ecosystem: "npm"
+    directory: "/"
+    # Schedule for dependency updates
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    # Limits for version updates
+    open-pull-requests-limit: 5
+    closed-pull-requests-limit: 5
+    # Allow version updates to create dependencies versions updates PRs
+    allow:
+      - dependency-type: "direct"
+      - dependency-type: "indirect"
+    # Ignore workflow-timout actions and other GitHub Actions specific deps
+    ignore:
+      - dependency-type: "action"
+        update-types:
+          - "version-update"
+    # Enable version updates for devDependencies too
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    # Notification settings
+    # Comment on PRs with update availability
+    # reviewers: []
+    # Do not allow auto-merge

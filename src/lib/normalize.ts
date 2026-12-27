@@ -31,5 +31,7 @@ export function answerText(exercise: Exercise): string {
       return exercise.answer.join(' ')
     case 'match':
       return exercise.pairs.map((pair) => `${pair.left} = ${pair.right}`).join(' · ')
+    case 'sentence':
+      return exercise.answer
   }
 }

@@ -228,6 +228,11 @@ export type ImportResult =
  * la progression existante. On exige la version 1 et au moins un champ métier.
  */
 export function parseImportedState(raw: string): ImportResult {
+  // Garde contre les payloads JSON excessivement volumineux avant analyse.
+  // 5 Mo correspond à la limite UI ; on accepte un peu plus mais on borne
+  // pour éviter les attaques par déni de service mémoires.
+  if (raw.length > 500_000) return { ok: false, error: 'invalid-json' }
+
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
