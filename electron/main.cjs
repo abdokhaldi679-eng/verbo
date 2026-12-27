@@ -107,6 +107,58 @@ async function writeProgress(json) {
   }
 }
 
+function isValidProgressJson(value: unknown): value is { accuracy?: number; bestAccuracy?: number; attempts?: number; completedAt?: string; version?: number; xp?: number; streak?: number; bestStreak?: number; lastActiveDate?: string; dailyGoal?: number; dailyXp?: number; dailyDate?: string; sound?: boolean; speechRate?: number; theme?: string; uiLang?: string; nativeLang?: string; targetLang?: string; onboarded?: boolean; lessons?: Record<string, { accuracy: number; bestAccuracy: number; attempts: number; completedAt: string } }; cards?: Record<string, { ease: number; interval: number; reps: number; lapses: number; due: string } }; history?: Record<string, { xp: number; lessons: number; reviews: number; correct: number; total: number } >; sound?: boolean; speechRate?: number; theme?: string; uiLang?: string; nativeLang?: string; targetLang?: string; onboarded?: boolean } {
+  if (!isRecord(value)) return false
+
+  const allowedTopLevelKeys = new Set([
+    'accuracy', 'bestAccuracy', 'attempts', 'completedAt', 'version',
+    'xp', 'streak', 'bestStreak', 'lastActiveDate', 'dailyGoal', 'dailyXp',
+    'dailyDate', 'sound', 'speechRate', 'theme', 'uiLang', 'nativeLang',
+    'targetLang', 'onboarded', 'lessons', 'cards', 'history'
+  ])
+
+  for (const key of Object.keys(value)) {
+    if (!allowedTopLevelKeys.has(key)) return false
+  }
+
+  // Validate lessons if present
+  if (value.lessons) {
+    const lessons = value.lessons as Record<string, unknown>
+    for (const [id, raw] of Object.entries(lessons)) {
+      if (!id || !isRecord(raw)) return false
+      const accuracy = raw.accuracy
+      const bestAccuracy = raw.bestAccuracy
+      const attempts = raw.attempts
+      const completedAt = raw.completedAt
+      if (typeof accuracy !== 'number' || accuracy < 0 || accuracy > 1) return false
+      if (typeof bestAccuracy !== 'number' || bestAccuracy < 0 || bestAccuracy > 1) return false
+      if (typeof attempts !== 'number' || attempts < 1 || attempts > 100_000) return false
+      if (typeof completedAt !== 'string') return false
+    }
+  }
+
+  // Validate cards if present
+  if (value.cards) {
+    const cards = value.cards as Record<string, unknown>
+    for (const [id, raw] of Object.entries(cards)) {
+      if (!id || !isRecord(raw)) return false
+      if (typeof raw.due !== 'string') return false
+    }
+  }
+
+  // Validate history if present
+  if (value.history) {
+    const history = value.history as Record<string, unknown>
+    const dateKey = /^\d{4}-\d{2}-\d{2}$/
+    for (const [date, raw] of Object.entries(history)) {
+      if (!isRecord(raw)) return false
+      if (!dateKey.test(date)) return false
+    }
+  }
+
+  return true
+}
+
 function registerIpc() {
   ipcMain.handle('progress:load', async (event) => {
     if (!isTrustedSender(event)) throw new Error('Origine non autorisée.')
@@ -120,7 +172,7 @@ function registerIpc() {
     }
 
     const parsed = JSON.parse(json)
-    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    if (!isValidProgressJson(parsed)) {
       throw new Error('Données invalides.')
     }
 

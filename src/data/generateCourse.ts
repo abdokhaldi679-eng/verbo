@@ -153,6 +153,22 @@ function buildLesson(
       answer: text(typePhrase, target),
       accepted: [],
     })
+
+  // 5. Un exercice de phrase complète (niveau A2+).
+  if (target.latinScript) {
+    const sentencePhrase =
+      phrases.find(
+        (phrase) => text(phrase, target).split(/\s+/).length >= 4,
+      ) ?? phrases[0]
+    exercises.push({
+      type: 'sentence',
+      id: nextId(courseId, lessonIndex, exercises),
+      instruction: INSTRUCTIONS[native.code].choice,
+      question: text(sentencePhrase, native),
+      answer: text(sentencePhrase, target),
+      hints: [text(sentencePhrase, native)],
+    })
+  }
   } else {
     const phrase = phrases[0]
     exercises.push({

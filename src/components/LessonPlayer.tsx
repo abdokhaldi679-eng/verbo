@@ -57,6 +57,8 @@ function initialDraft(exercise: Exercise): Draft {
       return { kind: 'tokens', value: [] }
     case 'match':
       return { kind: 'match', value: null }
+    case 'sentence':
+      return { kind: 'text', value: exercise.answer ?? '' }
   }
 }
 
@@ -260,6 +262,29 @@ export function LessonPlayer({ lesson, mode, onExit }: LessonPlayerProps) {
           exercise={exercise}
           onComplete={(firstTryCorrect) => submit(firstTryCorrect, true, false)}
         />
+      )
+      break
+    case 'sentence':
+      body = (
+        <div className="exercise">
+          <p className="instruction">{exercise.instruction}</p>
+          <p className="question">{exercise.question}</p>
+          {exercise.hints && exercise.hints.length > 0 && (
+            <div className="hints">
+              {exercise.hints.map((hint, i) => (
+                <span key={i} className="hint">
+                  {String.fromCharCode(65 + i) + '. ' + hint}
+                </span>
+              ))}
+            </div>
+          )}
+          <button
+            className="btn btn-primary btn-block"
+            onClick={() => submit(true)}
+          >
+            {t('common.check')}
+          </button>
+        </div>
       )
       break
   }

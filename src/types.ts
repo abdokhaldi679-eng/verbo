@@ -42,12 +42,23 @@ export interface TypeExercise {
   accepted?: string[]
 }
 
+export interface SentenceExercise {
+  type: 'sentence'
+  id: string
+  instruction: string
+  question: string
+  answer: string
+  hints?: string[]
+  options?: string[]
+}
+
 export type Exercise =
   | ChoiceExercise
   | WordBankExercise
   | ListenExercise
   | MatchExercise
   | TypeExercise
+  | SentenceExercise
 
 export type ExerciseType = Exercise['type']
 

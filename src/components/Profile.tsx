@@ -69,6 +69,8 @@ export function Profile({ onStart }: ProfileProps) {
     records.length > 0
       ? records.reduce((sum, record) => sum + record.bestAccuracy, 0) / records.length
       : 0
+
+  // Progression par unité
   const index = exerciseIndex(course)
   const due = dueCards(state).filter((item) => index.has(item.id)).length
 
